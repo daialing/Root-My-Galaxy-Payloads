@@ -1,7 +1,8 @@
 # Samsung KernelSU late-load builds
 
 The files in this directory are built from KernelSU `v3.2.5`, commit
-`b0bc817b4e966aa6aa830834eaf6ef765d821d40`. They are not interchangeable
+`b0bc817b4e966aa6aa830834eaf6ef765d821d40` (except the S9380 `v3.3.2`
+pair below). They are not interchangeable
 between KMIs.
 
 ## Versioned artifacts
@@ -10,6 +11,8 @@ between KMIs.
 | --- | --- | --- | --- |
 | `android15-6.6_kernelsu-s25u-kdp.ko` | `SM-S938N`, `S938NKSUACZF1` | `android15-6.6` | Standalone reference module from the previously deployed S25U build |
 | `ksud-s25u-kdp` | `SM-S938N`, `S938NKSUACZF1` | `android15-6.6` | Late-load binary embedding the 6.6 module |
+| `android15-6.6_kernelsu-S9380ZCS3AYDF-kdp.ko` | `SM-S9380`, `S9380ZCS3AYDF` | `android15-6.6` | Exact S9380 module from **KernelSU v3.3.2** (32767): Samsung KDP/RKP/DEFEX port + narrow HMA-OSS read-only DEFEX allow-list (`/data/adb/modules/hma_oss_zygisk/**` for `ch_zygote`); target `vermagic`; audited with `check_symbol`. See [`docs/SM-S9380-S9380ZCS3AYDF-kernelsu.md`](../docs/SM-S9380-S9380ZCS3AYDF-kernelsu.md) |
+| `ksud-S9380ZCS3AYDF-kdp` | Same exact S9380 build | `android15-6.6` | Device-tested late-load binary embedding the S9380 v3.3.2 module; runs the `post-fs-data` stage during late-load so Zygisk Next's `zygiskd` starts |
 | `android15-6.6_kernelsu-A566EXXSCCZG6-kdp.ko` | `SM-A566E`, `A566EXXSCCZG6` | `android15-6.6` | Exact A56 module with target `vermagic`, audited for manual relocation; live text patching disabled for Exynos EL2 |
 | `ksud-A566EXXSCCZG6-kdp` | Same exact A56 build | `android15-6.6` | Device-tested late-load binary embedding the A56 6.6 no-patch-text module |
 | `android15-6.6_kernelsu-A366WVLS3AYG1-kdp.ko` | `SM-A366W`, `A366WVLS3AYG1` | `android15-6.6` | Exact A36 module with target `vermagic`, audited for manual relocation; live text patching disabled for Samsung KDP/RKP |

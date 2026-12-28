@@ -1,0 +1,70 @@
+diff --git a/kernel/compat/samsung_defex.c b/kernel/compat/samsung_defex.c
+index bd384dc..4ff6449 100644
+--- a/kernel/compat/samsung_defex.c
++++ b/kernel/compat/samsung_defex.c
+@@ -1,7 +1,12 @@
+ #include <linux/cred.h>
++#include <linux/dcache.h>
++#include <linux/err.h>
+ #include <linux/errno.h>
++#include <linux/fcntl.h>
++#include <linux/fs.h>
+ #include <linux/kprobes.h>
+ #include <linux/sched.h>
++#include <linux/string.h>
+ 
+ #include "compat/samsung_defex.h"
+ #include "infra/symbol_resolver.h"
+@@ -18,13 +23,50 @@ static defex_get_task_creds_t defex_get_task_creds;
+ static defex_set_task_creds_t defex_set_task_creds;
+ static bool defex_enforce_hooked;
+ 
++#define KSU_SAMSUNG_HMA_MODULE_DIR "/data/adb/modules/hma_oss_zygisk"
++
++static bool ksu_samsung_defex_is_hma_module_ro(struct file *f)
++{
++    char buf[256];
++    char *path;
++    const size_t dir_len = sizeof(KSU_SAMSUNG_HMA_MODULE_DIR) - 1;
++
++    if (!f)
++        return false;
++
++    if (strcmp(current->comm, "ch_zygote") != 0)
++        return false;
++
++    path = d_path(&f->f_path, buf, sizeof(buf));
++    if (IS_ERR(path))
++        return false;
++
++    /* v9: the HMA-OSS zygisk loader opens the packages/ directory (O_PATH)
++     * and then the module's own classes.dex (O_RDONLY); the v8 packages/
++     * prefix allowed the former but not the latter.  Match the whole
++     * hma_oss_zygisk module directory only (not the other modules under
++     * /data/adb/modules/); still require the read-only access mode below. */
++    if (strncmp(path, KSU_SAMSUNG_HMA_MODULE_DIR, dir_len) != 0 ||
++        (path[dir_len] != '\0' && path[dir_len] != '/'))
++        return false;
++
++    pr_info_ratelimited("ksu_samsung_defex: hma ch_zygote path=%s flags=%#x ro=%d\n",
++                        path, f->f_flags,
++                        (f->f_flags & O_ACCMODE) == O_RDONLY);
++
++    return (f->f_flags & O_ACCMODE) == O_RDONLY;
++}
++
+ static int ksu_samsung_defex_pre_handler(struct kprobe *probe, struct pt_regs *regs)
+ {
+     struct task_struct *task = (struct task_struct *)regs->regs[0];
++    struct file *f = (struct file *)regs->regs[1];
+ 
+     (void)probe;
+-    if (task == current && current_uid().val == 0 && is_ksu_domain())
+-        regs->regs[0] = 0;
++    if (task == current && current_uid().val == 0) {
++        if (is_ksu_domain() || ksu_samsung_defex_is_hma_module_ro(f))
++            regs->regs[0] = 0;
++    }
+ 
+     return 0;
+ }

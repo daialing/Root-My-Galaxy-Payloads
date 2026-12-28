@@ -309,5 +309,9 @@ SM-S9380 (70 Failed, 13 Succeeded, 1 interrupted by a reboot):
   it relies on the kallsyms-aware manual relocation loader and was
   validated on 6.6.30 hardware on 2026-12-25 (see above). The later
   v3.3.2 (32767) validation used a locally built Samsung-patched KernelSU
-  module and `ksud` (6,196,216 bytes) matched to this exact 6.6.30 vermagic;
-  that build is not part of this repository/feed yet.
+  module and `ksud` matched to this exact 6.6.30 vermagic. That build and
+  the HMA-OSS DEFEX allow-list are on the `pa3q-S9380ZCS3AYDF-hma-defex`
+  branch (`kernelsu/android15-6.6_kernelsu-S9380ZCS3AYDF-kdp.ko`,
+  `kernelsu/ksud-S9380ZCS3AYDF-kdp`, patches in `kernelsu/patches/`); see
+  [`SM-S9380-S9380ZCS3AYDF-kernelsu.md`](SM-S9380-S9380ZCS3AYDF-kernelsu.md).
+  It is not in the feed yet.
